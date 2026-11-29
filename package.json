@@ -4,6 +4,7 @@
   "private": true,
   "description": "DeepSeek Harness provider route for a local ds41f-mlx Runtime, with a capability probe, content-free attempt log and record-only vision estimator.",
   "type": "module",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kiojuvr/dsh-ds41f-mlx.git"

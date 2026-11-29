@@ -241,3 +241,7 @@ Verified on Windows DSH 0.2.2-rc.5 against a LAN Runtime: route registration,
 
 The plugin was extracted from the ds41f-mlx Runtime repository, which keeps the
 phase-by-phase evidence for the earlier milestones under `artifacts/`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

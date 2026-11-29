@@ -157,9 +157,13 @@ export async function apply(ctx, rawConfig) {
     })
     disposers.push(
       ctx.on('llm/stream', (options, next) => recorder.stream(options, next)),
+      // `agent/request` is a waterfall: the listener's return value IS the
+      // proposed request config, so `next()` must be returned, not merely
+      // called. Returning undefined makes the loop read `.provider` of
+      // undefined and fail the turn before any request is streamed.
       ctx.on('agent/request', (payload, next) => {
         recorder.agentRequest(payload)
-        next()
+        return next()
       }),
       ctx.on('session/event', (session, event) => recorder.sessionEvent(session, event)),
     )

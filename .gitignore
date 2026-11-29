@@ -1,0 +1,8 @@
+# Dependencies installed by the DSH profile, never committed here.
+node_modules/
+
+# Local verification scratch space.
+.win-verify/
+
+*.log
+.DS_Store

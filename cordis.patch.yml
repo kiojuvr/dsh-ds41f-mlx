@@ -1,16 +1,11 @@
-# Observe the official DeepSeek route. No provider adapter is registered in the
-# default official mode: 1017's model catalog, thinking controls and request
-# extensions remain owned by deepseek-official.
+# Observe the official DeepSeek route. 1017's model catalog, thinking controls
+# and request extensions remain owned by deepseek-official.
 #
 # runtime.baseURL is optional. Without it the sidecar probes the baseURL of the
-# official DeepSeek connection (llm-deepseek). route.mode: local is the legacy
-# separate-provider mode and is not the recommended 1017 path.
+# official DeepSeek connection (llm-deepseek).
 - insert:
     - id: ds41f-mlx
       name: dsh-ds41f-mlx
       config:
-        route:
-          mode: official
-          target: deepseek-official
         log:
           enabled: true

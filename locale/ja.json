@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "ds41f-mlx 公式ルート・コンパニオン",
-    "description": "ds41f-mlx Runtime を、別のモデルルートを追加せず公式 deepseek-official 経路から観測します。1017 のモデルカタログ、思考制御、リクエスト拡張は公式ルートが所有します。公式 DeepSeek 接続の baseURL を Runtime に向け、公式の DeepSeek-V4.1-Flash を選択してください。この sidecar は /v1/models と /health を probe し、観測したモデル呼び出しごとに上限付き・内容非依存の JSONL を記録し、/ds41f-mlx で readiness、モデル、patch 予算、ログ件数、直近の拒否を表示します。Vision estimator は記録専用で、offload・再送・ブロックを行いません。公式 route 自身の credential 設定が必要です。ローカル Runtime にはダミー key を使用し、Runtime は信頼できる LAN に限定してください。thinking / reasoningEffort は公式 route 側で設定します。制限: ストリーミング拒否には client 側 request id がなく、R1 が相関できるのは non-2xx のみです。",
+    "description": "ds41f-mlx Runtime を公式 deepseek-official 経路から観測します。1017 のモデルカタログ、思考制御、リクエスト拡張は公式ルートが所有します。公式 DeepSeek 接続の baseURL を Runtime に向け、公式の DeepSeek-V4.1-Flash を選択してください。この sidecar は /v1/models と /health を probe し、観測したモデル呼び出しごとに上限付き・内容非依存の JSONL を記録し、/ds41f-mlx で readiness、モデル、patch 予算、ログ件数、直近の拒否を表示します。Vision estimator は記録専用で、offload・再送・ブロックを行いません。公式 route 自身の credential 設定が必要です。ローカル Runtime にはダミー key を使用し、Runtime は信頼できる LAN に限定してください。thinking / reasoningEffort は公式 route 側で設定します。制限: ストリーミング拒否には client 側 request id がなく、R1 が相関できるのは non-2xx のみです。",
     "detail": "docs/DETAIL.ja.md"
   }
 }

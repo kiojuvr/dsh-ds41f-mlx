@@ -1,8 +1,7 @@
 # Install `dsh-ds41f-mlx`
 
-`dsh-ds41f-mlx` is a sidecar for the **official `deepseek-official` route**
-pointed at a local ds41f-mlx Runtime. It does not add a second model route in
-the default mode.
+`dsh-ds41f-mlx` observes a local ds41f-mlx Runtime through the **official
+`deepseek-official` route**.
 
 ## Prerequisites
 
@@ -94,12 +93,6 @@ If `runtime.baseURL` is omitted, the sidecar probes the base URL of the official
 `llm-deepseek` connection. `runtime.baseURL` on the plugin row overrides that for
 probe/status/log only; it does not move the official route. Set the official
 route's own Base URL in Settings or the patch above.
-
-## Legacy local route
-
-`route.mode: local` retains the old separate `ds41f-mlx` provider. It is
-diagnostic/legacy and does not inherit official 1017 thinking control. Do not use
-it as the primary 1017 path.
 
 ## Security
 

@@ -1,8 +1,7 @@
 # `dsh-ds41f-mlx` のインストール
 
-`dsh-ds41f-mlx` は、ローカルの ds41f-mlx Runtime に向けた **公式
-`deepseek-official` route の sidecar** です。既定では別のモデルルートを追加
-しません。
+`dsh-ds41f-mlx` は、ローカルの ds41f-mlx Runtime を **公式
+`deepseek-official` 経路**から観測します。
 
 ## 前提
 
@@ -92,12 +91,6 @@ sidecar はこれらの設定を上書きしません。
 を probe します。プラグイン行の `runtime.baseURL` は probe/status/log 用の上書き
 であり、公式 route 自体の endpoint は変更しません。公式 route の Base URL は
 Settings または上記 patch で設定してください。
-
-## legacy local route
-
-`route.mode: local` は旧来の別プロバイダ `ds41f-mlx` を残します。これは診断用
-legacy であり、公式 route の 1017 思考制御を継承しません。主要な 1017 経路に
-使わないでください。
 
 ## セキュリティ
 

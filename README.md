@@ -5,8 +5,7 @@ official `deepseek-official` route**.
 
 The point of ds41f-mlx is to run DeepSeek-V4.1-Flash-1017 through the official
 DeepSeek route, whose model catalog, **thinking controls**, request extensions and
-credential handling are part of that route. This plugin therefore does **not**
-register a second provider route by default. It observes the official route and
+credential handling are part of that route. This plugin observes that route and
 adds probe/status/logging around it.
 
 English | [日本語インストール手順](docs/INSTALL.ja.md)
@@ -23,20 +22,15 @@ English | [日本語インストール手順](docs/INSTALL.ja.md)
 
 ## What it does not do
 
-- It does **not** add the `ds41f-mlx` model route in the default mode.
 - It does **not** replace the official route, its model catalog, thinking
   settings, replay metadata, compaction or session log.
 - It is **not** a Runtime and does not load the model.
 - It does **not** upload logs.
 
-> **Why no separate route?** A second adapter has its own catalog, max-token
-> defaults and route settings. It cannot inherit the official route's 1017
-> thinking control and model handling. For 1017, use the official route.
-
 The official mode is deliberately inert when the official connection still
 points at the public API or names no custom endpoint: the sidecar logs one
-diagnostic and returns without registering a route, listener or request
-mutation. The official route remains fully authoritative.
+diagnostic and returns without registering a listener or mutating a request.
+The official route remains fully authoritative.
 
 ## Requirements
 
@@ -127,20 +121,11 @@ ds41f-mlx official-route companion
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `route.mode` | `official` | Observe the official route. `local` is the legacy separate-provider mode and is not recommended for 1017. |
-| `route.target` | `deepseek-official` | Provider id observed in official mode. |
 | `runtime.baseURL` | official connection's baseURL | Runtime Messages root; the official route owns its own endpoint setting. |
 | `runtime.probeIntervalMs` / `probeTimeoutMs` | `15000` / `2000` | Probe cache and deadline. |
 | `log.enabled` / `dir` / `maxBytes` / `maxFiles` | `true` / `$DSH_HOME/logs/ds41f-mlx` / `8 MiB` / `5` | Content-free JSONL ring. |
 | `vision.mode` | `off` | `record` logs image dimensions/patches; never acts. |
 | `status.command` | `true` | Registers `/ds41f-mlx`. |
-| `provider.*` | legacy defaults | Consulted only by `route.mode: local`. |
-
-## Legacy local mode
-
-`route.mode: local` keeps the old separate `ds41f-mlx` provider for diagnostic
-or no-credential setups. It does **not** inherit the official route's 1017
-thinking controls and must not be used as the primary 1017 path.
 
 ## Security
 
@@ -163,5 +148,4 @@ Runtime, and do not expose the Runtime to the internet.
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test test/*.test.js
 ```
 
-The local legacy mode retains the P3/P5 evidence in the repository history; the
-official route is authoritative for 1017.
+The official route is authoritative for 1017.

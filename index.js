@@ -38,12 +38,6 @@ export async function apply(ctx, rawConfig) {
   // The official connection is the profile's existing endpoint setting; reuse
   // it unless this row names its own.
   const official = officialConnectionBaseURL(ctx.loader, publicOrigin(host.deepseek))
-  const config = normalizeConfig(rawConfig, {
-    home: profile.home,
-    profileName: profile.name,
-    fallbackBaseURL: official?.baseURL,
-  })
-
   const warned = new Set()
   const warnOnce = (key, message) => {
     if (warned.has(key)) return
@@ -54,6 +48,29 @@ export async function apply(ctx, rawConfig) {
       // Diagnostics must not fail activation.
     }
   }
+
+  const raw = rawConfig !== null && typeof rawConfig === 'object' ? rawConfig : {}
+  const rawMode = raw.route !== null && typeof raw.route === 'object'
+    ? raw.route.mode ?? 'official'
+    : 'official'
+  const explicitBaseURL = raw.runtime !== null && typeof raw.runtime === 'object'
+    ? raw.runtime.baseURL
+    : undefined
+  if (rawMode === 'official' && official === null && explicitBaseURL === undefined) {
+    // The official route is public or not configured for ds41f yet. This
+    // sidecar is inert: it must not fail, gate, or alter the official route.
+    warnOnce(
+      'no-runtime-endpoint',
+      'ds41f-mlx: no custom official-route endpoint is configured; the sidecar is inactive and the official route is unchanged. Point the official DeepSeek connection at the Runtime and restart DSH to enable the sidecar',
+    )
+    return
+  }
+
+  const config = normalizeConfig(rawConfig, {
+    home: profile.home,
+    profileName: profile.name,
+    fallbackBaseURL: official?.baseURL,
+  })
 
   const log = new AttemptLog({
     dir: config.log.dir,
@@ -89,9 +106,11 @@ export async function apply(ctx, rawConfig) {
         description: config.route.mode === 'official'
           ? 'Show the ds41f-mlx official-route sidecar, probe and attempt-log status'
           : 'Show the ds41f-mlx local route, probe and attempt-log status',
-        handler: () => ({
-          kind: 'success',
-          text: formatStatus({
+        handler: async () => {
+          try { await probe.ensureFresh('status') } catch { /* report the last snapshot */ }
+          return {
+            kind: 'success',
+            text: formatStatus({
             endpoint: config.runtime.baseURL,
             endpointSource: config.runtime.source === 'official' ? official?.entryId ?? 'llm-deepseek' : null,
             routeMode: config.route.mode,
@@ -101,7 +120,8 @@ export async function apply(ctx, rawConfig) {
             log: { enabled: config.log.enabled, dir: config.log.dir, ...log.stats() },
             visionMode: config.vision.mode,
           }),
-        }),
+          }
+        },
       }))
     })
   }
@@ -136,6 +156,12 @@ export async function apply(ctx, rawConfig) {
   }
 
   const local = config.route.mode === 'local'
+  if (local) {
+    warnOnce(
+      'legacy-local-route',
+      'ds41f-mlx: route.mode "local" is the legacy separate route; it bypasses the official deepseek-official 1017 thinking controls. Use the default official mode for 1017',
+    )
+  }
   const provider = local ? createProvider({ ctx, config, host, probe, warnOnce }) : null
   if (local) ctx.llm.registerAdapter([ROUTE], provider.adapter)
 

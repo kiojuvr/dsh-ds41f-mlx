@@ -82,6 +82,12 @@ Use the official route's `thinking` and `reasoningEffort` settings:
 
 The sidecar never overrides these settings.
 
+## Fail-open behavior
+
+When the official connection still names the public API (or no custom endpoint),
+the sidecar logs one diagnostic and is inert. It registers no route and no
+request observer; the official route is unchanged.
+
 ## Endpoint inheritance
 
 If `runtime.baseURL` is omitted, the sidecar probes the base URL of the official

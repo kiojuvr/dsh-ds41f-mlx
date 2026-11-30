@@ -80,6 +80,12 @@ Invoke-RestMethod http://192.168.68.55:8000/v1/models
 
 sidecar はこれらの設定を上書きしません。
 
+## fail-open の挙動
+
+公式接続が公開 API のまま、または custom endpoint がない場合、sidecar は診断を
+1行出して不活性になります。route も request observer も登録せず、公式 route の
+動作は変更されません。
+
 ## endpoint の継承
 
 `runtime.baseURL` を省略すると、sidecar は公式 `llm-deepseek` 接続の Base URL

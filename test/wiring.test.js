@@ -120,3 +120,11 @@ test('llm/stream passes unrelated routes straight through', { skip }, async () =
   const returned = listener({ provider: 'another-route' }, () => marker)
   assert.equal(returned, marker, 'llm/stream must hand back the downstream iterable unchanged')
 })
+
+test('official mode is inert, not failing, when the official route has no custom endpoint', { skip }, async () => {
+  const { ctx, routes, listeners } = makeContext()
+  const { apply } = await import(pathToFileURL(join(import.meta.dirname, '..', 'index.js')).href)
+  await apply(ctx, { log: { enabled: true, dir: join(tmpdir(), 'ds41f-mlx-wiring-test') } })
+  assert.deepEqual(routes, [])
+  assert.equal(listeners.size, 0, 'an inactive sidecar registers no request observers')
+})

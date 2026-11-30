@@ -33,6 +33,11 @@ English | [日本語インストール手順](docs/INSTALL.ja.md)
 > defaults and route settings. It cannot inherit the official route's 1017
 > thinking control and model handling. For 1017, use the official route.
 
+The official mode is deliberately inert when the official connection still
+points at the public API or names no custom endpoint: the sidecar logs one
+diagnostic and returns without registering a route, listener or request
+mutation. The official route remains fully authoritative.
+
 ## Requirements
 
 | Requirement | Detail |

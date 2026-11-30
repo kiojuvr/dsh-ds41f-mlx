@@ -1,7 +1,12 @@
-# Example profile override: give the bundle row its own Runtime endpoint.
-# The row reuses the official DeepSeek connection's baseURL when this is
-# omitted, so this file is only needed to override that endpoint.
-- id: ds41f-mlx
+# Example official-route configuration for a Runtime on the LAN.
+# This is NOT a second ds41f-mlx route; the official route owns 1017.
+- id: llm-deepseek
   config:
-    runtime:
-      baseURL: http://192.168.68.55:8000
+    baseURL: http://192.168.68.55:8000
+    apiKeyEnv: DS41F_LOCAL_API_KEY
+    thinking: disabled
+    reasoningEffort: off
+    maxTokens: 393216
+- id: session-log-deepseek
+  config:
+    enabled: false

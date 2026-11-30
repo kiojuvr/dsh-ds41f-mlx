@@ -1,1 +1,1 @@
-![The local ds41f-mlx route, its probe and its vision-aware patch estimate](preview.svg)
+![The ds41f-mlx official-route companion, its Runtime probe and vision-aware patch estimate](preview.svg)

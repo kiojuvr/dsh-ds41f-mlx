@@ -130,3 +130,15 @@ test('status.command is a boolean switch for /ds41f-mlx', () => {
   assert.equal(cfg({ status: { command: false } }).status.command, false)
   assert.throws(() => cfg({ status: { command: 'yes' } }), /status\.command/u)
 })
+
+test('route mode defaults to the official sidecar and accepts a local legacy mode', () => {
+  const official = normalizeConfig({ runtime: { baseURL: 'http://127.0.0.1:8000' } }, { home: '/tmp/dsh-ds41f-mlx-config' })
+  assert.deepEqual(official.route, { mode: 'official', target: 'deepseek-official' })
+  const local = normalizeConfig({
+    route: { mode: 'local', target: 'custom-deepseek' },
+    runtime: { baseURL: 'http://127.0.0.1:8000' },
+  }, { home: '/tmp/dsh-ds41f-mlx-config' })
+  assert.deepEqual(local.route, { mode: 'local', target: 'custom-deepseek' })
+  assert.throws(() => normalizeConfig({ route: { mode: 'both' }, runtime: { baseURL: 'http://127.0.0.1:8000' } }, { home: '/tmp' }), /route\.mode/u)
+  assert.throws(() => normalizeConfig({ route: { target: 'bad target' }, runtime: { baseURL: 'http://127.0.0.1:8000' } }, { home: '/tmp' }), /route\.target/u)
+})

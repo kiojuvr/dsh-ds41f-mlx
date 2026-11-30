@@ -68,6 +68,7 @@ export async function apply(ctx, rawConfig) {
     timeoutMs: config.runtime.probeTimeoutMs,
     onRecord: record => log.append(record),
     onCatalogChange: () => {
+      if (config.route.mode === 'official') return
       try {
         const result = ctx.emit('llm/models-updated', ROUTE)
         if (result !== undefined && typeof result.then === 'function') {
@@ -85,12 +86,16 @@ export async function apply(ctx, rawConfig) {
     ctx.inject(['commands'], (child) => {
       child.effect(() => child.commands.register({
         name: 'ds41f-mlx',
-        description: 'Show the ds41f-mlx local route, probe and attempt-log status',
+        description: config.route.mode === 'official'
+          ? 'Show the ds41f-mlx official-route sidecar, probe and attempt-log status'
+          : 'Show the ds41f-mlx local route, probe and attempt-log status',
         handler: () => ({
           kind: 'success',
           text: formatStatus({
             endpoint: config.runtime.baseURL,
             endpointSource: config.runtime.source === 'official' ? official?.entryId ?? 'llm-deepseek' : null,
+            routeMode: config.route.mode,
+            routeTarget: config.route.target,
             probe: probe.current(),
             catalog: probe.catalog(),
             log: { enabled: config.log.enabled, dir: config.log.dir, ...log.stats() },
@@ -101,17 +106,19 @@ export async function apply(ctx, rawConfig) {
     })
   }
 
-  // An inherited endpoint has to prove it is a ds41f-mlx Runtime before any
-  // prompt can reach it: the official connection is also allowed to point at
-  // the public API, which must never receive traffic under this route. An
-  // endpoint that does not answer at all keeps the route, so a Runtime that is
-  // simply not started yet is still reachable once it comes up.
+  // An inherited endpoint has to prove it is a ds41f-mlx Runtime before a
+  // local route can carry prompts. In official mode this is only a status
+  // warning: the official route owns traffic and its own reasoning/catalog
+  // behavior. An endpoint that does not answer at all keeps the sidecar, so a
+  // Runtime that is simply not started yet is picked up later.
   let probed = false
   if (config.runtime.source === 'official') {
     const snapshot = await probe.refresh('activation')
     probed = true
     if (endpointVerdict(snapshot) === 'mismatch') {
-      const message = `ds41f-mlx: the local route is not mounted; ${config.runtime.baseURL} (baseURL of the official DeepSeek connection "${official?.entryId ?? 'llm-deepseek'}") does not answer as a ds41f-mlx Runtime. Point that connection at the Runtime, or set runtime.baseURL on this row`
+      const message = config.route.mode === 'local'
+        ? `ds41f-mlx: the local route is not mounted; ${config.runtime.baseURL} (baseURL of the official DeepSeek connection "${official?.entryId ?? 'llm-deepseek'}") does not answer as a ds41f-mlx Runtime. Point that connection at the Runtime, or set runtime.baseURL on this row`
+        : `ds41f-mlx: ${config.runtime.baseURL} (baseURL of the official DeepSeek connection "${official?.entryId ?? 'llm-deepseek'}") does not answer with the ds41f-mlx Runtime contract; the official route remains authoritative and this sidecar will only report status`
       warnOnce('endpoint-mismatch', message)
       // Product profiles mount no console exporter for ctx.logger, so the one
       // explanation an operator needs also goes to the process console.
@@ -120,21 +127,31 @@ export async function apply(ctx, rawConfig) {
       } catch {
         // Diagnostics must not fail activation.
       }
-      probe.close()
-      log.close()
-      return
+      if (config.route.mode === 'local') {
+        probe.close()
+        log.close()
+        return
+      }
     }
   }
 
-  const provider = createProvider({ ctx, config, host, probe, warnOnce })
-  ctx.llm.registerAdapter([ROUTE], provider.adapter)
+  const local = config.route.mode === 'local'
+  const provider = local ? createProvider({ ctx, config, host, probe, warnOnce }) : null
+  if (local) ctx.llm.registerAdapter([ROUTE], provider.adapter)
 
   // With the log disabled there is nothing to record and nothing to match:
   // do not register the observation listeners at all, so a long session pays
   // neither the per-step scan nor the retained-attempt cost.
+  const estimateCatalog = local
+    ? provider.catalogEntry(probe.catalog())
+    : {
+      id: probe.catalog()?.modelId ?? config.route.target,
+      inputModalities: ['text', 'image'],
+      contextWindow: probe.catalog()?.contextLength ?? 1_048_576,
+    }
   const estimate = config.vision.mode === 'record'
     ? options => estimateImages(options.messages, {
-      catalog: provider.catalogEntry(probe.catalog()),
+      catalog: estimateCatalog,
       resolveTarget: host.deepseek.resolveRequestImageTarget,
       patchBudget: probe.current()?.patchBudget ?? null,
     })
@@ -144,7 +161,7 @@ export async function apply(ctx, rawConfig) {
   const disposers = []
   if (config.log.enabled) {
     recorder = new CallRecorder({
-      route: ROUTE,
+      route: local ? ROUTE : config.route.target,
       probe,
       log,
       defaultMaxTokens: config.provider.maxTokens,
@@ -184,7 +201,7 @@ export async function apply(ctx, rawConfig) {
   // A non-loopback endpoint is expected here, because the Runtime owns its
   // host. Warn only when the row chose it, so an inherited setting the operator
   // already made does not warn on every boot.
-  if (config.runtime.source === 'config' && !provider.isLoopback()) {
+  if (local && config.runtime.source === 'config' && !provider.isLoopback()) {
     warnOnce(
       'non-loopback',
       `ds41f-mlx: runtime.baseURL targets a non-loopback endpoint (${config.runtime.baseURL}); no credential is sent, but prompts and images leave this machine`,
@@ -195,7 +212,9 @@ export async function apply(ctx, rawConfig) {
       ? ` from the official DeepSeek connection "${official?.entryId ?? 'llm-deepseek'}"`
       : ''
     ctx.logger.info?.(
-      `ds41f-mlx: route "${ROUTE}" registered for ${config.runtime.baseURL}${origin}; attempt log ${config.log.enabled ? config.log.dir : 'disabled'}`,
+      local
+        ? `ds41f-mlx: route "${ROUTE}" registered for ${config.runtime.baseURL}${origin}; attempt log ${config.log.enabled ? config.log.dir : 'disabled'}`
+        : `ds41f-mlx: observing official route "${config.route.target}" at ${config.runtime.baseURL}${origin}; attempt log ${config.log.enabled ? config.log.dir : 'disabled'}`,
     )
   } catch {
     // Informational only.

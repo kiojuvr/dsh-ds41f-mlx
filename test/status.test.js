@@ -109,3 +109,17 @@ test('an HTTP 400 without a request id is not described as an SSE refusal', () =
   assert.match(text, /no request id on this HTTP response/u)
   assert.equal(text.includes('streaming SSE refusal'), false)
 })
+
+test('official mode names the observed route, never the local provider route', () => {
+  const text = formatStatus({
+    endpoint: 'http://192.168.68.55:8000',
+    routeMode: 'official',
+    routeTarget: 'deepseek-official',
+    probe: null,
+    catalog: null,
+    log: LOG,
+  })
+  assert.match(text, /ds41f-mlx official-route companion/u)
+  assert.match(text, /route: official "deepseek-official"/u)
+  assert.equal(text.includes('ds41f-mlx local route'), false)
+})

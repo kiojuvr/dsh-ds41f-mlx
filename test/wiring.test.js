@@ -62,6 +62,7 @@ const config = {
   provider: { displayName: 'ds41f-mlx (local)', maxTokens: 131_072 },
   log: { enabled: true, dir: join(tmpdir(), 'ds41f-mlx-wiring-test') },
 }
+const localConfig = { ...config, route: { mode: 'local', target: 'ds41f-mlx' } }
 
 /** The payload `agent.ts prepareRequest()` dispatches. */
 function request() {
@@ -76,17 +77,24 @@ function request() {
   }
 }
 
-test('apply() mounts the route', { skip }, async () => {
+test('apply() defaults to an official-route sidecar and mounts no local adapter', { skip }, async () => {
   const { ctx, routes } = makeContext()
   const { apply } = await import(pathToFileURL(join(import.meta.dirname, '..', 'index.js')).href)
   await apply(ctx, config)
+  assert.deepEqual(routes, [])
+})
+
+test('the explicit local legacy mode still mounts its route', { skip }, async () => {
+  const { ctx, routes } = makeContext()
+  const { apply } = await import(pathToFileURL(join(import.meta.dirname, '..', 'index.js')).href)
+  await apply(ctx, localConfig)
   assert.deepEqual(routes.map(entry => entry.registered), [[ROUTE]])
 })
 
 test('agent/request returns the proposed request config', { skip }, async () => {
   const { ctx, listeners } = makeContext()
   const { apply } = await import(pathToFileURL(join(import.meta.dirname, '..', 'index.js')).href)
-  await apply(ctx, config)
+  await apply(ctx, localConfig)
 
   const listener = listeners.get('agent/request')
   assert.equal(typeof listener, 'function', 'agent/request listener is registered')
@@ -104,7 +112,7 @@ test('agent/request returns the proposed request config', { skip }, async () => 
 test('llm/stream passes unrelated routes straight through', { skip }, async () => {
   const { ctx, listeners } = makeContext()
   const { apply } = await import(pathToFileURL(join(import.meta.dirname, '..', 'index.js')).href)
-  await apply(ctx, config)
+  await apply(ctx, localConfig)
 
   const listener = listeners.get('llm/stream')
   assert.equal(typeof listener, 'function', 'llm/stream listener is registered')

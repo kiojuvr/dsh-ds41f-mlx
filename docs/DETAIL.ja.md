@@ -1,1 +1,1 @@
-![ローカル ds41f-mlx ルート、probe、Vision パッチ推定](preview.svg)
+![ds41f-mlx 公式ルート・コンパニオン、Runtime probe、Vision パッチ推定](preview.svg)

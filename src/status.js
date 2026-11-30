@@ -68,6 +68,9 @@ function budgetText(estimator) {
  * @param {string} input.endpoint - configured Runtime base URL.
  * @param {string|null} [input.endpointSource] - official connection entry the
  *   endpoint was reused from; null when the row set it explicitly.
+ * @param {'official'|'local'} [input.routeMode] - observed official route or
+ *   the legacy local provider route.
+ * @param {string} [input.routeTarget] - provider id observed in official mode.
  * @param {object|null} input.probe - latest probe snapshot.
  * @param {object|null} input.catalog - last successful advertised catalog.
  * @param {object} input.log - log enabled/dir plus stats() counters.
@@ -78,6 +81,8 @@ function budgetText(estimator) {
 export function formatStatus({
   endpoint,
   endpointSource = null,
+  routeMode = 'local',
+  routeTarget = 'ds41f-mlx',
   probe = null,
   catalog = null,
   log,
@@ -91,7 +96,8 @@ export function formatStatus({
   const lastFailure = log.lastFailure
   const lastRefusal = log.lastRefusal ?? null
   const lines = [
-    'ds41f-mlx local route',
+    routeMode === 'official' ? 'ds41f-mlx official-route companion' : 'ds41f-mlx local route',
+    `  route: ${routeMode === 'official' ? `official "${routeTarget}"` : routeTarget}`,
     `  endpoint: ${endpoint}`,
     ...typeof endpointSource === 'string' && endpointSource.length > 0
       ? [`  endpoint source: official DeepSeek connection "${endpointSource}"`]

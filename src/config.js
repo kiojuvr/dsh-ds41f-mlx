@@ -24,6 +24,13 @@ const DEFAULT_LOG_SUBDIR = join('logs', 'ds41f-mlx')
  * `runtime.baseURL`; see `endpoint.js`.
  */
 export const DEFAULTS = Object.freeze({
+  route: Object.freeze({
+    // The API-key route owns 1017's model catalog, thinking controls and
+    // request extensions. This bundle observes that route by default instead
+    // of registering a second provider adapter.
+    mode: 'official',
+    target: 'deepseek-official',
+  }),
   runtime: Object.freeze({
     probeIntervalMs: 15_000,
     probeTimeoutMs: 2_000,
@@ -55,8 +62,9 @@ export const DEFAULTS = Object.freeze({
   status: Object.freeze({ command: true }),
 })
 
-const TOP_KEYS = new Set(['runtime', 'provider', 'retry', 'vision', 'log', 'status'])
+const TOP_KEYS = new Set(['route', 'runtime', 'provider', 'retry', 'vision', 'log', 'status'])
 const KEYS = Object.freeze({
+  route: new Set(['mode', 'target']),
   runtime: new Set(['baseURL', 'probeIntervalMs', 'probeTimeoutMs']),
   provider: new Set([
     'displayName',
@@ -212,6 +220,18 @@ export function normalizeConfig(raw, context = {}) {
   const root = objectAt(raw, '')
   checkKeys(root, TOP_KEYS, '')
 
+  const routeRaw = objectAt(root.route, 'route')
+  checkKeys(routeRaw, KEYS.route, 'route')
+  const routeMode = textAt(routeRaw.mode, 'route.mode', { fallback: DEFAULTS.route.mode })
+  if (routeMode !== 'official' && routeMode !== 'local') {
+    throw new Error('ds41f-mlx: config "route.mode" must be "official" or "local"')
+  }
+  const routeTarget = textAt(routeRaw.target, 'route.target', { fallback: DEFAULTS.route.target })
+  if (!/^[a-z][a-z0-9_-]*$/u.test(routeTarget)) {
+    throw new Error('ds41f-mlx: config "route.target" must be a provider id')
+  }
+  const route = Object.freeze({ mode: routeMode, target: routeTarget })
+
   const runtimeRaw = objectAt(root.runtime, 'runtime')
   checkKeys(runtimeRaw, KEYS.runtime, 'runtime')
   const explicitBaseURL = runtimeRaw.baseURL
@@ -308,5 +328,5 @@ export function normalizeConfig(raw, context = {}) {
     command: booleanAt(statusRaw.command, 'status.command', DEFAULTS.status.command),
   })
 
-  return Object.freeze({ runtime, provider, retry, vision, log, status })
+  return Object.freeze({ route, runtime, provider, retry, vision, log, status })
 }

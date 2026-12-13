@@ -12,6 +12,15 @@
 
 ## プラグインのインストール
 
+公開パッケージ名は `@kioju/dsh-ds41f-mlx` で、DSH 上では
+`dsh-ds41f-mlx` として表示されます。
+
+```powershell
+dsh plugin --profile <profile> add @kioju/dsh-ds41f-mlx
+```
+
+リポジトリから直接導入することもできます。
+
 ```powershell
 dsh plugin --profile <profile> add github:kiojuvr/dsh-ds41f-mlx
 ```

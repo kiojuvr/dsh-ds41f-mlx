@@ -1,5 +1,5 @@
 {
-  "name": "dsh-ds41f-mlx",
+  "name": "@kioju/dsh-ds41f-mlx",
   "version": "0.2.2",
   "description": "DeepSeek Harness sidecar observing a ds41f-mlx Runtime through the official deepseek-official route, with a capability probe, content-free attempt log and record-only vision estimator.",
   "type": "module",
@@ -7,6 +7,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kiojuvr/dsh-ds41f-mlx.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     ".": "./index.js",

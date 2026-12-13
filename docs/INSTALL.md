@@ -14,6 +14,15 @@
 
 ## Install the plugin
 
+The published package is `@kioju/dsh-ds41f-mlx`; DSH shows it as
+`dsh-ds41f-mlx`.
+
+```powershell
+dsh plugin --profile <profile> add @kioju/dsh-ds41f-mlx
+```
+
+The repository is installable directly as well:
+
 ```powershell
 dsh plugin --profile <profile> add github:kiojuvr/dsh-ds41f-mlx
 ```

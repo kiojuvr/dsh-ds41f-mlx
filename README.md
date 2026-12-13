@@ -67,6 +67,15 @@ reports `turn`/`step` as `unknown` instead of failing a call.
 
 ## Install
 
+From the npm registry — the package is `@kioju/dsh-ds41f-mlx`, and DSH lists
+it as `dsh-ds41f-mlx`:
+
+```powershell
+dsh plugin --profile <profile> add @kioju/dsh-ds41f-mlx
+```
+
+From the repository:
+
 ```powershell
 dsh plugin --profile <profile> add github:kiojuvr/dsh-ds41f-mlx
 ```

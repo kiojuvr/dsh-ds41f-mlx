@@ -5,7 +5,7 @@
 # official DeepSeek connection (llm-deepseek).
 - insert:
     - id: ds41f-mlx
-      name: dsh-ds41f-mlx
+      name: '@kioju/dsh-ds41f-mlx'
       config:
         log:
           enabled: true

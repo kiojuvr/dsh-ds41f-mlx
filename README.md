@@ -37,13 +37,33 @@ The official route remains fully authoritative.
 | Requirement | Detail |
 | --- | --- |
 | ds41f-mlx Runtime | Running and reachable from the Harness host (port 8000 in the reference deployment), with the Runtime's alias `deepseek-flash` or `deepseek-v4.1-flash`. |
-| DeepSeek Harness | `>=0.2.2-rc.3 <0.3.0` (`engines.dsh`). |
+| DeepSeek Harness | `>=0.2.2-rc.3 <0.4.0-0` (`engines.dsh`). |
 | Official route | The `deepseek-official` connection must be configured to use the Runtime endpoint. |
 | Git | On the Harness host; install from the shared GitHub repository. |
 
 The Runtime has **no authentication**. The official route still requires its own
 credential configuration; use a **placeholder API key** for a local Runtime, not
 a real public DeepSeek key.
+
+## Compatibility
+
+DSH evaluates `engines.dsh` with semver's `includePrerelease`, so a range that
+ends below a release line still admits that line's prereleases: the previous
+`<0.3.0` bound admitted `0.3.0-rc.1` but would have refused `0.3.0` itself.
+The declaration now ends at `<0.4.0-0`, which admits every `0.3.x` release and
+refuses the whole untested `0.4.0` line, prereleases included.
+
+| DSH release | Status |
+| --- | --- |
+| `0.2.2-rc.3` – `0.2.3` | Declared; the bundle was built against this line. |
+| `0.3.0-rc.1` | Verified: the bundle mounts, and its probe and attempt log run. |
+| `0.3.0` | Accepted by the declaration; not run here. |
+| `0.4.0-0` and later | Refused until verified. |
+
+The attempt log's turn/step coordinates come from the loop's `agent/request`
+waterfall. DSH 0.3.0 still dispatches it for existing listeners but marks it
+deprecated; if a later release drops it, the recorder keeps writing records and
+reports `turn`/`step` as `unknown` instead of failing a call.
 
 ## Install
 
@@ -137,6 +157,8 @@ Runtime, and do not expose the Runtime to the internet.
 
 - The sidecar logs observed official-route calls but does not gate or rewrite
   them.
+- Turn/step coordinates rely on `agent/request`, which DSH 0.3.0 marks
+  deprecated; without it a record carries `unknown` coordinates.
 - Streaming refusals after HTTP 200 have no client status/request id; R1 covers
   non-2xx only.
 - The Vision estimator is arithmetic only; no offload.
@@ -145,7 +167,12 @@ Runtime, and do not expose the Runtime to the internet.
 ## Development
 
 ```sh
-ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test test/*.test.js
+ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test 'test/*.test.js'
 ```
+
+The suite resolves the host transport from `DSH_INSTALL_DIR`, so run it from a
+DSH environment; without that variable the installation-dependent tests skip.
+`test/compatibility.test.js` asks the running installation's own
+`evaluatePluginCompatibility` whether this manifest is acceptable.
 
 The official route is authoritative for 1017.

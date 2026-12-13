@@ -4,5 +4,8 @@ node_modules/
 # Local verification scratch space.
 .win-verify/
 
+# Workspace-local DSH state (the cognitive graph), never committed.
+.dsh/
+
 *.log
 .DS_Store

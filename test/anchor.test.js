@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { loadHostModules } from '../src/anchor.js'
+import { installedDshVersion } from './support/dsh-compatibility.js'
 
 const INSTALL_ANCHOR = process.env.DSH_INSTALL_DIR === undefined
   ? null
@@ -32,5 +33,8 @@ test('the installation anchor loads the host transport copy', async (t) => {
   assert.equal(typeof host.llm.isAgentLoopRequest, 'function')
   assert.equal(typeof host.llm.resolveImageAttachmentAccess, 'function')
   assert.match(host.paths.deepseekEntry, /app\.asar\/dsh\/node_modules\/@deepseek-ai\/dsh-llm-deepseek\/lib\/index\.js$/u)
-  assert.match(host.versions['@deepseek-ai/dsh-llm-deepseek'], /^0\.2\.2-rc\./u)
+  // The transport ships with the runtime, so the copy resolved through the
+  // install anchor must be the running DSH's own release. Which releases this
+  // bundle supports is the manifest contract, checked in compatibility.test.js.
+  assert.equal(host.versions['@deepseek-ai/dsh-llm-deepseek'], installedDshVersion())
 })

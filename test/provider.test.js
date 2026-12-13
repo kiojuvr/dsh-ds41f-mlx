@@ -5,6 +5,7 @@ import { normalizeConfig } from '../src/config.js'
 import { loadHostModules } from '../src/anchor.js'
 import { createProvider } from '../src/provider.js'
 import { ROUTE } from '../src/constants.js'
+import { installedDshVersion } from './support/dsh-compatibility.js'
 
 const INSTALL_ANCHOR = process.env.DSH_INSTALL_DIR === undefined
   ? null
@@ -82,7 +83,7 @@ test('the route reuses the host transport instance', async (t) => {
   const { host, adapter } = await setup()
   assert.equal(host.identity.adapterExtendsHostLlmAdapter, true)
   assert.ok(adapter instanceof host.llm.LlmAdapter)
-  assert.match(host.versions['@deepseek-ai/dsh-llm-deepseek'], /^0\.2\.2-rc\./u)
+  assert.equal(host.versions['@deepseek-ai/dsh-llm-deepseek'], installedDshVersion())
 })
 
 test('catalog, provider metadata and retry policy come from config + probe', async (t) => {

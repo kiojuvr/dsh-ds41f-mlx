@@ -11,8 +11,8 @@ function tempDir() {
 
 test('appends JSONL records with directory 0700 and file 0600', () => {
   const dir = tempDir()
+  const log = new AttemptLog({ dir, maxBytes: 1_000_000, maxFiles: 5, enabled: true })
   try {
-    const log = new AttemptLog({ dir, maxBytes: 1_000_000, maxFiles: 5, enabled: true })
     assert.equal(log.append({ kind: 'call', n: 1 }), true)
     assert.equal(log.append({ kind: 'probe', n: 2 }), true)
     const path = log.currentPath()
@@ -20,10 +20,16 @@ test('appends JSONL records with directory 0700 and file 0600', () => {
     const lines = readFileSync(path, 'utf8').trim().split('\n')
     assert.equal(lines.length, 2)
     assert.deepEqual(JSON.parse(lines[0]), { kind: 'call', n: 1 })
-    assert.equal(statSync(path).mode & 0o777, 0o600)
-    assert.equal(statSync(dir).mode & 0o777, 0o700)
-    log.close()
+    // Windows reports synthetic mode bits and only emulates the write bit, so
+    // the POSIX privacy claim is asserted where the platform can express it.
+    if (process.platform !== 'win32') {
+      assert.equal(statSync(path).mode & 0o777, 0o600)
+      assert.equal(statSync(dir).mode & 0o777, 0o700)
+    }
   } finally {
+    // Close first: on Windows an open descriptor makes the temp directory
+    // unremovable and would mask a failed assertion above.
+    log.close()
     rmSync(dir, { recursive: true, force: true })
   }
 })

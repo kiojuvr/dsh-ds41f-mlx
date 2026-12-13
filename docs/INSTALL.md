@@ -5,7 +5,8 @@
 
 ## Prerequisites
 
-- DSH `>=0.2.2-rc.3 <0.3.0`.
+- DSH `>=0.2.2-rc.3 <0.4.0-0` (the `0.3.x` line is supported, including
+  `0.3.0-rc.1`).
 - ds41f-mlx Runtime reachable at port 8000 (reference).
 - An official DeepSeek connection (`llm-deepseek`) configured in the profile.
 - The Runtime accepts the model alias `deepseek-flash` /

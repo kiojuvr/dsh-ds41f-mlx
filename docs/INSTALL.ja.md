@@ -5,7 +5,7 @@
 
 ## 前提
 
-- DSH `>=0.2.2-rc.3 <0.3.0`
+- DSH `>=0.2.2-rc.3 <0.4.0-0`（`0.3.x` 系、`0.3.0-rc.1` を含む）
 - 到達可能な ds41f-mlx Runtime（例: ポート 8000）
 - プロファイルに公式 DeepSeek 接続（`llm-deepseek`）があること
 - Runtime が `deepseek-flash` / `deepseek-v4.1-flash` alias を受け付けること

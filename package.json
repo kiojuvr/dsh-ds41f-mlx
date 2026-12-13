@@ -1,7 +1,7 @@
 {
   "name": "@kioju/dsh-ds41f-mlx",
-  "version": "0.2.2",
-  "description": "DeepSeek Harness sidecar observing a ds41f-mlx Runtime through the official deepseek-official route, with a capability probe, content-free attempt log and record-only vision estimator.",
+  "version": "0.2.3",
+  "description": "Shows whether a local ds41f-mlx Runtime is reachable through the official DeepSeek connection, and keeps a content-free local log of model calls.",
   "type": "module",
   "license": "MIT",
   "repository": {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "dsh-ds41f-mlx",
-    "description": "Observes your ds41f-mlx Runtime through the official deepseek-official route. 1017's model catalog, thinking controls and request extensions remain owned by the official route; point the official DeepSeek connection at the Runtime and select its DeepSeek-V4.1-Flash model. The sidecar probes /v1/models and /health, writes a bounded content-free JSONL record for observed model calls, and provides /ds41f-mlx for readiness, model/context, patch budget, log counters and the latest refusal. The optional vision estimator is record-only and never requests offload, retries or blocks. The official route needs its own credential configuration; use a placeholder key for a local Runtime, keep the Runtime on a trusted LAN, and configure thinking/reasoningEffort on the official route. Limitations: a streaming refusal has no client request id, and R1 correlates non-2xx responses only.",
+    "description": "See whether your local ds41f-mlx Runtime is reachable through the official DeepSeek connection, and what happened to your model calls. `/ds41f-mlx` shows the endpoint, readiness, model, context length and latest failure; calls are counted in a local JSONL log (no prompts, no responses, nothing uploaded). It activates once the official DeepSeek connection (deepseek-official) points at the Runtime and DeepSeek-V4.1-Flash is selected; the official route's traffic stays untouched. Turning it off stops the log and `/ds41f-mlx` and changes nothing else. The Runtime has no authentication, so use a placeholder key on a trusted LAN only.",
     "detail": "docs/DETAIL.md"
   }
 }

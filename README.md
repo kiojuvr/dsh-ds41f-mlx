@@ -1,12 +1,12 @@
 # dsh-ds41f-mlx
 
-A DeepSeek Harness **sidecar for a ds41f-mlx Runtime observed through the
-official `deepseek-official` route**.
+A DeepSeek Harness **sidecar for a local ds41f-mlx Runtime** used through the
+official `deepseek-official` connection. It tells you whether that connection is
+healthy and what happened to your model calls, without changing them.
 
-The point of ds41f-mlx is to run DeepSeek-V4.1-Flash-1017 through the official
-DeepSeek route, whose model catalog, **thinking controls**, request extensions and
-credential handling are part of that route. This plugin observes that route and
-adds probe/status/logging around it.
+The Runtime serves DeepSeek-V4.1-Flash-1017; the official route owns its model
+catalog, **thinking controls**, request extensions and credential handling. This
+plugin adds probe/status/logging around that route.
 
 English | [日本語インストール手順](docs/INSTALL.ja.md)
 

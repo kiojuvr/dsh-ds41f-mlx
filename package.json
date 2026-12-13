@@ -1,7 +1,6 @@
 {
   "name": "dsh-ds41f-mlx",
   "version": "0.2.2",
-  "private": true,
   "description": "DeepSeek Harness sidecar observing a ds41f-mlx Runtime through the official deepseek-official route, with a capability probe, content-free attempt log and record-only vision estimator.",
   "type": "module",
   "license": "MIT",

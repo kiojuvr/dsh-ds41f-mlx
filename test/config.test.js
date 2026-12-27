@@ -77,9 +77,14 @@ test('invalid endpoint and bounds are rejected', () => {
   assert.throws(() => cfg({ runtime: { baseURL: 'http://user:pass@127.0.0.1:8000' } }), /credentials/u)
   assert.throws(() => cfg({ runtime: { baseURL: 'http://127.0.0.1:8000/?x=1' } }), /query or fragment/u)
   assert.throws(() => cfg({ provider: { maxTokens: 0 } }), /at least 1/u)
+  assert.equal(
+    cfg({ provider: { maxInlineRequestImageBytes: 16 * 1024 * 1024 } }).provider.maxInlineRequestImageBytes,
+    16 * 1024 * 1024,
+    'the 32 MiB Runtime body fence leaves the old 16 MiB ceiling usable',
+  )
   assert.throws(
-    () => cfg({ provider: { maxInlineRequestImageBytes: 16 * 1024 * 1024 } }),
-    /at most 16777215/u,
+    () => cfg({ provider: { maxInlineRequestImageBytes: 32 * 1024 * 1024 } }),
+    /at most 33554431/u,
   )
   assert.throws(() => cfg({ retry: { maxRetries: -1 } }), /at least 0/u)
   assert.throws(() => cfg({ retry: { retryableCodes: [] } }), /non-empty array/u)

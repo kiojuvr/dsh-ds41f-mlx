@@ -4,9 +4,10 @@ A DeepSeek Harness **sidecar for a local ds41f-mlx Runtime** used through the
 official `deepseek-official` connection. It tells you whether that connection is
 healthy and what happened to your model calls, without changing them.
 
-The Runtime serves DeepSeek-V4.1-Flash-1017; the official route owns its model
-catalog, **thinking controls**, request extensions and credential handling. This
-plugin adds probe/status/logging around that route.
+The Runtime serves one checkpoint variant selected at provisioning:
+DeepSeek-V4.1-Flash-1017 (the current production variant) or Flash-1214. The
+official route owns its model catalog, **thinking controls**, request extensions
+and credential handling. This plugin adds probe/status/logging around that route.
 
 English | [日本語インストール手順](docs/INSTALL.ja.md)
 
@@ -36,8 +37,8 @@ The official route remains fully authoritative.
 
 | Requirement | Detail |
 | --- | --- |
-| ds41f-mlx Runtime | Running and reachable from the Harness host (port 8000 in the reference deployment), with the Runtime's alias `deepseek-flash` or `deepseek-v4.1-flash`. |
-| DeepSeek Harness | `>=0.2.2-rc.3 <0.4.0-0` (`engines.dsh`). |
+| ds41f-mlx Runtime | Running and reachable from the Harness host (port 8000 in the reference deployment), with a Flash-1017 or Flash-1214 checkpoint and one of its aliases: `deepseek-flash`, `deepseek-v41-flash` or `deepseek-v4.1-flash`. |
+| DeepSeek Harness | `>=0.2.2-rc.3 <0.5.0-0` (`engines.dsh`). |
 | Official route | The `deepseek-official` connection must be configured to use the Runtime endpoint. |
 | Git | On the Harness host; install from the shared GitHub repository. |
 
@@ -48,22 +49,25 @@ a real public DeepSeek key.
 ## Compatibility
 
 DSH evaluates `engines.dsh` with semver's `includePrerelease`, so a range that
-ends below a release line still admits that line's prereleases: the previous
-`<0.3.0` bound admitted `0.3.0-rc.1` but would have refused `0.3.0` itself.
-The declaration now ends at `<0.4.0-0`, which admits every `0.3.x` release and
-refuses the whole untested `0.4.0` line, prereleases included.
+ends below a release line still admits that line's prereleases: a `<0.4.0-0`
+bound admits `0.4.0-rc.1` but would have refused `0.4.0` itself. The
+declaration is `>=0.2.2-rc.3 <0.5.0-0`, which admits every `0.2.2` – `0.4.x`
+release and refuses the whole untested `0.5.0` line, prereleases included.
 
 | DSH release | Status |
 | --- | --- |
 | `0.2.2-rc.3` – `0.2.3` | Declared; the bundle was built against this line. |
 | `0.3.0-rc.1` | Verified: the bundle mounts, and its probe and attempt log run. |
+| `0.3.0-rc.5` | Verified: the full suite passes against the installed release. |
 | `0.3.0` | Accepted by the declaration; not run here. |
-| `0.4.0-0` and later | Refused until verified. |
+| `0.4.0-rc.1` | Verified: the full suite passes against an npm installation. |
+| `0.4.0` | Accepted by the declaration; not run here. |
+| `0.5.0-0` and later | Refused until verified. |
 
 The attempt log's turn/step coordinates come from the loop's `agent/request`
-waterfall. DSH 0.3.0 still dispatches it for existing listeners but marks it
-deprecated; if a later release drops it, the recorder keeps writing records and
-reports `turn`/`step` as `unknown` instead of failing a call.
+waterfall. DSH 0.3.0 and 0.4.0 still dispatch it for existing listeners but mark
+it deprecated; if a later release drops it, the recorder keeps writing records
+and reports `turn`/`step` as `unknown` instead of failing a call.
 
 ## Install
 
@@ -92,7 +96,7 @@ Use **Settings → Models → DeepSeek (deepseek-official)**, or the profile pat
   config:
     baseURL: http://192.168.68.55:8000
     apiKeyEnv: DS41F_LOCAL_API_KEY
-    # Avoid a runaway 1017 thinking turn first; raise effort after verification.
+    # Avoid a runaway thinking turn first; raise effort after verification.
     thinking: disabled
     reasoningEffort: off
     maxTokens: 393216
@@ -117,7 +121,8 @@ not registered in the default official mode.
 `thinking` and `reasoningEffort` belong to the official route. If thinking is
 required, use the official route's `thinking: enabled` and a supported
 `reasoningEffort` (`low`, `high`, `max`, or `off`); Runtime does not accept
-`thinking.budget_tokens`.
+`thinking.budget_tokens`. The Runtime rejects `thinking: disabled` combined
+with an effort other than `off`.
 
 ## Verify
 
@@ -156,6 +161,10 @@ ds41f-mlx official-route companion
 | `vision.mode` | `off` | `record` logs image dimensions/patches; never acts. |
 | `status.command` | `true` | Registers `/ds41f-mlx`. |
 
+The Runtime bounds the entire JSON request at 32 MiB.
+`provider.maxInlineRequestImageBytes` defaults to 12 MiB and is validated
+against that limit (at most 33,554,431 bytes).
+
 ## Security
 
 The Runtime is unauthenticated and serves plain HTTP on a trusted LAN. Use a
@@ -166,8 +175,8 @@ Runtime, and do not expose the Runtime to the internet.
 
 - The sidecar logs observed official-route calls but does not gate or rewrite
   them.
-- Turn/step coordinates rely on `agent/request`, which DSH 0.3.0 marks
-  deprecated; without it a record carries `unknown` coordinates.
+- Turn/step coordinates rely on `agent/request`, which DSH marks deprecated;
+  without it a record carries `unknown` coordinates.
 - Streaming refusals after HTTP 200 have no client status/request id; R1 covers
   non-2xx only.
 - The Vision estimator is arithmetic only; no offload.
@@ -184,4 +193,4 @@ DSH environment; without that variable the installation-dependent tests skip.
 `test/compatibility.test.js` asks the running installation's own
 `evaluatePluginCompatibility` whether this manifest is acceptable.
 
-The official route is authoritative for 1017.
+The official route is authoritative for the 1017 and 1214 checkpoints.

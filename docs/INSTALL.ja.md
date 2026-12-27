@@ -5,10 +5,13 @@
 
 ## 前提
 
-- DSH `>=0.2.2-rc.3 <0.4.0-0`（`0.3.x` 系、`0.3.0-rc.1` を含む）
+- DSH `>=0.2.2-rc.3 <0.5.0-0`（`0.3.x` / `0.4.x` 系。`0.3.0-rc.1`、`0.3.0-rc.5`、
+  `0.4.0-rc.1` で確認済み）
 - 到達可能な ds41f-mlx Runtime（例: ポート 8000）
 - プロファイルに公式 DeepSeek 接続（`llm-deepseek`）があること
-- Runtime が `deepseek-flash` / `deepseek-v4.1-flash` alias を受け付けること
+- Runtime に Flash-1017 または Flash-1214 のチェックポイントが導入されており、
+  `deepseek-flash` / `deepseek-v41-flash` / `deepseek-v4.1-flash` のいずれかの
+  alias を受け付けること
 
 ## プラグインのインストール
 
@@ -37,15 +40,15 @@ dsh plugin --profile <profile> add `
 
 ## 公式ルートの設定
 
-エンドポイント、credential、モデルカタログ、**1017 の思考制御**は公式ルートが
-所有します。プロファイル上書きで設定します。
+エンドポイント、credential、モデルカタログ、**Flash-1017 / Flash-1214 の
+思考制御**は公式ルートが所有します。プロファイル上書きで設定します。
 
 ```yaml
 - id: llm-deepseek
   config:
     baseURL: http://192.168.68.55:8000
     apiKeyEnv: DS41F_LOCAL_API_KEY
-    # まずは思考を止めて 1017 のターンが終了することを確認する
+    # まずは思考を止めてターンが終了することを確認する
     thinking: disabled
     reasoningEffort: off
     maxTokens: 393216
@@ -82,9 +85,11 @@ Invoke-RestMethod http://192.168.68.55:8000/v1/models
 公式 route の `thinking` と `reasoningEffort` を使います。
 
 - `thinking: disabled` + `reasoningEffort: off` — 思考なし。まずはこちらで
-  1017 が停止することを確認。
+  思考が止まることを確認。
 - `thinking: enabled` + `reasoningEffort: low|high|max` — 思考あり。
   `thinking.budget_tokens` は Runtime が明示的に拒否します。
+
+Runtime は `thinking: disabled` と `off` 以外の effort の組み合わせを拒否します。
 
 sidecar はこれらの設定を上書きしません。
 

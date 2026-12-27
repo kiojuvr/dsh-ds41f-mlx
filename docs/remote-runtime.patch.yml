@@ -1,5 +1,5 @@
 # Example official-route configuration for a Runtime on the LAN.
-# The official route owns 1017 thinking, catalog and request behavior.
+# The official route owns thinking, catalog and request behavior for 1017/1214.
 - id: llm-deepseek
   config:
     baseURL: http://192.168.68.55:8000

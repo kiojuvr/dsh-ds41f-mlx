@@ -36,7 +36,11 @@ test('the running DSH accepts the declared engines.dsh', { skip }, async () => {
 test('every release this bundle was built for stays accepted', { skip }, async () => {
   const appBoot = await loadAppBoot()
   const manifest = pluginManifest()
-  for (const version of ['0.2.2-rc.3', '0.2.2-rc.5', '0.2.3-alpha.4', '0.2.3', '0.3.0-rc.1', '0.3.0', '0.3.1']) {
+  for (const version of [
+    '0.2.2-rc.3', '0.2.2-rc.5', '0.2.3-alpha.4', '0.2.3',
+    '0.3.0-rc.1', '0.3.0', '0.3.1',
+    '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0', '0.4.1',
+  ]) {
     assert.equal(
       appBoot.evaluatePluginCompatibility(manifest, {}, version),
       undefined,
@@ -48,7 +52,7 @@ test('every release this bundle was built for stays accepted', { skip }, async (
 test('the next release line is refused, including its prereleases', { skip }, async () => {
   const appBoot = await loadAppBoot()
   const manifest = pluginManifest()
-  for (const version of ['0.4.0-0', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0', '1.0.0']) {
+  for (const version of ['0.5.0-0', '0.5.0-alpha.1', '0.5.0-rc.1', '0.5.0', '1.0.0']) {
     const issue = appBoot.evaluatePluginCompatibility(manifest, {}, version)
     assert.notEqual(issue, undefined, `dsh ${version} must be refused until this bundle is verified on it`)
     assert.deepEqual(issue.requirements, { 'engines.dsh': manifest.engines.dsh })

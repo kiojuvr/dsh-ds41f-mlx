@@ -9,8 +9,8 @@
  */
 import { isAbsolute, join } from 'node:path'
 
-/** Runtime body limit advertised by the ds41f-mlx server (16 MiB JSON). */
-const RUNTIME_BODY_LIMIT_BYTES = 16 * 1024 * 1024
+/** Runtime body limit advertised by the ds41f-mlx server (32 MiB JSON). */
+const RUNTIME_BODY_LIMIT_BYTES = 32 * 1024 * 1024
 
 /** Default log directory under the harness home. */
 const DEFAULT_LOG_SUBDIR = join('logs', 'ds41f-mlx')
@@ -25,9 +25,9 @@ const DEFAULT_LOG_SUBDIR = join('logs', 'ds41f-mlx')
  */
 export const DEFAULTS = Object.freeze({
   route: Object.freeze({
-    // The API-key route owns 1017's model catalog, thinking controls and
-    // request extensions. This bundle observes that route by default instead
-    // of registering a second provider adapter.
+    // The API-key route owns the model catalog, thinking controls and request
+    // extensions. This bundle observes that route by default instead of
+    // registering a second provider adapter.
     mode: 'official',
     target: 'deepseek-official',
   }),

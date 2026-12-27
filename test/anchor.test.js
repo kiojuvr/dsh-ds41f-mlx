@@ -32,7 +32,9 @@ test('the installation anchor loads the host transport copy', async (t) => {
   assert.equal(typeof host.llm.LlmAdapter, 'function')
   assert.equal(typeof host.llm.isAgentLoopRequest, 'function')
   assert.equal(typeof host.llm.resolveImageAttachmentAccess, 'function')
-  assert.match(host.paths.deepseekEntry, /app\.asar\/dsh\/node_modules\/@deepseek-ai\/dsh-llm-deepseek\/lib\/index\.js$/u)
+  // The same shipped layout exists inside the Desktop app.asar and in a plain
+  // npm installation of the CLI; both end at the package's lib entry.
+  assert.match(host.paths.deepseekEntry, /node_modules\/@deepseek-ai\/dsh-llm-deepseek\/lib\/index\.js$/u)
   // The transport ships with the runtime, so the copy resolved through the
   // install anchor must be the running DSH's own release. Which releases this
   // bundle supports is the manifest contract, checked in compatibility.test.js.

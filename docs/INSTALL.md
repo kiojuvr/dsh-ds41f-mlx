@@ -5,11 +5,12 @@
 
 ## Prerequisites
 
-- DSH `>=0.2.2-rc.3 <0.4.0-0` (the `0.3.x` line is supported, including
-  `0.3.0-rc.1`).
+- DSH `>=0.2.2-rc.3 <0.5.0-0` (the `0.3.x` and `0.4.x` lines; verified on
+  `0.3.0-rc.1`, `0.3.0-rc.5` and `0.4.0-rc.1`).
 - ds41f-mlx Runtime reachable at port 8000 (reference).
 - An official DeepSeek connection (`llm-deepseek`) configured in the profile.
-- The Runtime accepts the model alias `deepseek-flash` /
+- The Runtime has a Flash-1017 or Flash-1214 checkpoint installed, and accepts
+  one of its aliases: `deepseek-flash`, `deepseek-v41-flash` or
   `deepseek-v4.1-flash`.
 
 ## Install the plugin
@@ -39,15 +40,16 @@ Restart DSH after installing.
 
 ## Configure the official route
 
-The official route owns the endpoint, credential, model catalog and **1017
-thinking controls**. Set it in the profile patch:
+The official route owns the endpoint, credential, model catalog and the
+**thinking controls** for the Flash-1017 / Flash-1214 checkpoint. Set it in the
+profile patch:
 
 ```yaml
 - id: llm-deepseek
   config:
     baseURL: http://192.168.68.55:8000
     apiKeyEnv: DS41F_LOCAL_API_KEY
-    # Start with thinking off to verify the 1017 turn terminates.
+    # Start with thinking off to verify the turn terminates.
     thinking: disabled
     reasoningEffort: off
     maxTokens: 393216
@@ -85,9 +87,12 @@ Invoke-RestMethod http://192.168.68.55:8000/v1/models
 Use the official route's `thinking` and `reasoningEffort` settings:
 
 - `thinking: disabled` + `reasoningEffort: off` — deterministic/no thinking;
-  start here to confirm 1017 stops.
+  start here to confirm thinking stops.
 - `thinking: enabled` + `reasoningEffort: low|high|max` — thinking enabled.
   Runtime explicitly rejects `thinking.budget_tokens`.
+
+The Runtime rejects `thinking: disabled` combined with an effort other than
+`off`.
 
 The sidecar never overrides these settings.
 

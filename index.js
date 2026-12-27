@@ -159,7 +159,7 @@ export async function apply(ctx, rawConfig) {
   if (local) {
     warnOnce(
       'legacy-local-route',
-      'ds41f-mlx: route.mode "local" is the legacy separate route; it bypasses the official deepseek-official 1017 thinking controls. Use the default official mode for 1017',
+      'ds41f-mlx: route.mode "local" is the legacy separate route; it bypasses the official deepseek-official thinking controls. Use the default official mode',
     )
   }
   const provider = local ? createProvider({ ctx, config, host, probe, warnOnce }) : null
